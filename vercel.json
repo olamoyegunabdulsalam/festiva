@@ -1,0 +1,1 @@
+{"rewrites":[{"source":"/greeting/:slug","destination":"/api/preview?slug=:slug"},{"source":"/card","destination":"/api/preview"},{"source":"/","destination":"/api/preview"},{"source":"/((?!api/).*)","destination":"/index.html"}]}
