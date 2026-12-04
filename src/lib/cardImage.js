@@ -16,10 +16,10 @@ export function useImage(ref, key, bg, deps) {
   return [async () => blob.current || renderBlob(ref.current, key, bg)]
 }
 export const saveBlob = (b, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) }
-// Shares the IMAGE itself (WhatsApp, Instagram, Messages...) with a caption. Where the browser can't share files, saves the image and copies the caption.
+// Shares the IMAGE itself (WhatsApp, Instagram, Messages...) with an optional caption (omit text to share the image alone). Where the browser can't share files, saves the image (and copies the caption if one was given).
 export async function shareOrSave(blob, name, text) {
   const file = new File([blob], name, { type: 'image/png' })
-  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text, title: 'Festiva' }); return 'shared' } catch (e) { if (e?.name === 'AbortError') return 'cancelled' } }
-  saveBlob(blob, name); try { await navigator.clipboard.writeText(text) } catch {}
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share(text ? { files: [file], text, title: 'Festiva' } : { files: [file] }); return 'shared' } catch (e) { if (e?.name === 'AbortError') return 'cancelled' } }
+  saveBlob(blob, name); if (text) { try { await navigator.clipboard.writeText(text) } catch {} }
   return 'saved'
 }
