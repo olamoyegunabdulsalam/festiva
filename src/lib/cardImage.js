@@ -3,10 +3,15 @@
 import { useEffect, useRef } from 'react'
 import { toBlob, getFontEmbedCSS } from 'html-to-image'
 const fonts = {}
+const FACES = ['400 40px "Anton"', '400 40px "Instrument Serif"', 'italic 400 40px "Instrument Serif"', '600 40px "Playfair Display"', 'italic 600 40px "Playfair Display"', '500 40px "Space Grotesk"', '700 40px "Space Grotesk"', '600 40px "Dancing Script"']
+// Make sure every card font is really downloaded before drawing (phones skip this and fall back to Roboto).
+const loadFonts = async () => { await Promise.all(FACES.map(f => document.fonts?.load(f, 'AaGg').catch(() => {}))); await document.fonts?.ready }
 export async function renderBlob(node, key, bg) {
-  await document.fonts?.ready
-  fonts[key] ??= getFontEmbedCSS(node).catch(() => '') // fonts are embedded once per card style, not on every click
-  return toBlob(node, { pixelRatio: Math.min(3, 1080 / (node.offsetWidth || 400)), fontEmbedCSS: await fonts[key], backgroundColor: bg || undefined })
+  await loadFonts()
+  if (!fonts[key]) { const css = await getFontEmbedCSS(node).catch(() => ''); if (css && css.length > 500) fonts[key] = css } // never cache a failed/empty result
+  const o = { pixelRatio: Math.min(3, 1080 / (node.offsetWidth || 400)), fontEmbedCSS: fonts[key] || undefined, backgroundColor: bg || undefined, cacheBust: true }
+  await toBlob(node, o).catch(() => null) // warm-up pass: mobile browsers often draw the first pass with missing fonts
+  return toBlob(node, o)
 }
 export function useImage(ref, key, bg, deps) {
   const blob = useRef(null)
