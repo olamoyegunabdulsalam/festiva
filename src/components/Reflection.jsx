@@ -46,7 +46,7 @@ export default function Reflection({ date }) {
   const share = async () => { try { const r = await shareOrSave(await get(), file, `${it.q}
 — Made with Festiva · ${location.origin}`); if (r !== 'cancelled') done('reflection_shared', r === 'shared' ? 'Shared' : 'Image saved and text copied') } catch { setMsg('Sharing failed. Please try again.') } }
   const on = isSaved(id)
-  return (<article>
+  return (<article className="w-full max-w-full min-w-0">
     <div className="qwrap"><div ref={ref} style={{ containerType: 'inline-size', position: 'relative', overflow: 'hidden', aspectRatio: '1/1', borderRadius: 22, background: D[idx].bg(p), boxShadow: '0 22px 50px #0006' }}>{D[idx].el(p)}<div style={{ position: 'absolute', left: 0, right: 0, bottom: u(9), textAlign: 'center', pointerEvents: 'none' }}><span style={{ fontFamily: F.g, fontSize: u(9), letterSpacing: '.04em', color: '#fff', background: 'rgba(0,0,0,.4)', padding: `${u(3)} ${u(10)}`, borderRadius: 99 }}>Made with Festiva · {location.host}</span></div></div></div>
     <div className="chips" role="group" aria-label="Card style">{NAMES.map((n, i) => <button key={n} className="chip" aria-pressed={i === idx} onClick={() => setSty(i)}>{n}</button>)}</div>
     <div className="dock"><button className="btn btn-p" onClick={dl}><FaDownload /> Download image</button>
