@@ -43,7 +43,16 @@ export default function Reflection({ date }) {
   const save = () => { if (toggleSaved({ id, kind: 'reflection', title: `Reflection · ${prettyDate(date)}`, text: `"${it.q}" — Festiva Original` })) track('reflection_saved', '/daily', id); bump(n => n + 1) }
   const [get] = useImage(ref, 'q' + idx, c1, [date, idx])
   const file = `festiva-${date}.png`, dl = async () => { try { saveBlob(await get(), file); done('reflection_downloaded', 'Image saved') } catch { setMsg('Download failed. Please try again.') } }
-  const share = async () => { try { const r = await shareOrSave(await get(), file); if (r !== 'cancelled') done('reflection_shared', r === 'shared' ? 'Shared' : 'Sharing images is not supported here, so the image was saved. Attach it from your gallery.') } catch { setMsg('Sharing failed. Please try again.') } }
+  const share = async () => {
+    try {
+      const image = await get()
+      const result = await shareOrSave(image, file)
+      if (result === 'shared') done('reflection_shared', 'Greeting image shared')
+      else if (result === 'downloaded') done('reflection_shared', 'Image downloaded — attach the PNG in your messaging app to share it')
+    } catch {
+      setMsg('Could not prepare the image. Please try again.')
+    }
+  }
   const on = isSaved(id)
   return (<article className="w-full max-w-full min-w-0">
     <div className="qwrap"><div ref={ref} style={{ containerType: 'inline-size', position: 'relative', overflow: 'hidden', aspectRatio: '1/1', borderRadius: 22, background: D[idx].bg(p), boxShadow: '0 22px 50px #0006' }}>{D[idx].el(p)}<div style={{ position: 'absolute', left: 0, right: 0, bottom: u(9), textAlign: 'center', pointerEvents: 'none' }}><span style={{ fontFamily: F.g, fontSize: u(9), letterSpacing: '.04em', color: '#fff', background: 'rgba(0,0,0,.4)', padding: `${u(3)} ${u(10)}`, borderRadius: 99 }}>Made with Festiva · {location.host}</span></div></div></div>
