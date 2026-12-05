@@ -1,40 +1,75 @@
-// Lightweight image export for Festiva cards.
-// Cards are pre-rendered after mounting so downloads and sharing are faster.
-
 import { useEffect, useRef } from 'react'
 import { toBlob } from 'html-to-image'
 
 const blobCache = new Map()
+
+// Convert container query units into pixels before PNG rendering.
+// This helps html-to-image preserve text sizes and spacing.
+function convertContainerUnits(element, width) {
+  const elements = [ element, ...element.querySelectorAll('*') ]
+  const pattern = /(-?\d*\.?\d+)cqw/g
+
+  elements.forEach((el) => {
+    const style = el.getAttribute('style')
+
+    if (style && style.includes('cqw')) {
+      const updatedStyle = style.replace(pattern, (_, value) => {
+        return `${(parseFloat(value) * width) / 100}px`
+      })
+
+      el.setAttribute('style', updatedStyle)
+    }
+  })
+}
 
 export async function renderBlob(node, key, bg) {
   if (!node) {
     throw new Error('The greeting image is not ready yet.')
   }
 
-  // Wait briefly for fonts without allowing font loading to stall export.
   if (document.fonts?.ready) {
     await Promise.race([
       document.fonts.ready,
-      new Promise(resolve => setTimeout(resolve, 700))
+      new Promise(resolve => setTimeout(resolve, 1000))
     ])
   }
 
   const width = node.offsetWidth || 400
+  const height = node.offsetHeight || width
 
-  const blob = await toBlob(node, {
-    pixelRatio: Math.min(2, 900 / width),
-    backgroundColor: bg || undefined,
-    cacheBust: false,
-    skipAutoScale: true
-  })
+  // Work on a temporary copy so the visible card is unchanged.
+  const clone = node.cloneNode(true)
 
-  if (!blob) {
-    throw new Error('Could not render the greeting image.')
+  clone.style.width = `${width}px`
+  clone.style.height = `${height}px`
+  clone.style.position = 'fixed'
+  clone.style.left = '-10000px'
+  clone.style.top = '0'
+  clone.style.margin = '0'
+  clone.style.transform = 'none'
+
+  convertContainerUnits(clone, width)
+
+  document.body.appendChild(clone)
+
+  try {
+    const blob = await toBlob(clone, {
+      pixelRatio: Math.min(2, 1200 / width),
+      backgroundColor: bg || undefined,
+      cacheBust: false,
+      skipAutoScale: true
+    })
+
+    if (!blob) {
+      throw new Error('Could not render the greeting image.')
+    }
+
+    blobCache.set(key, blob)
+
+    return blob
+  } finally {
+    clone.remove()
   }
-
-  blobCache.set(key, blob)
-
-  return blob
 }
 
 export function useImage(ref, key, bg, deps = []) {
@@ -46,7 +81,6 @@ export function useImage(ref, key, bg, deps = []) {
     blob.current = null
     blobCache.delete(key)
 
-    // Generate the image shortly after the card appears.
     const timer = setTimeout(async () => {
       try {
         const result = await renderBlob(ref.current, key, bg)
@@ -55,9 +89,9 @@ export function useImage(ref, key, bg, deps = []) {
           blob.current = result
         }
       } catch (error) {
-        console.error('Background image generation failed:', error)
+        console.error('Image generation failed:', error)
       }
-    }, 120)
+    }, 150)
 
     return () => {
       cancelled = true
@@ -102,10 +136,7 @@ export const saveBlob = (blob, name) => {
   anchor.click()
   anchor.remove()
 
-  // Give the browser time to begin downloading before revoking the URL.
-  setTimeout(() => {
-    URL.revokeObjectURL(url)
-  }, 15000)
+  setTimeout(() => URL.revokeObjectURL(url), 15000)
 }
 
 export async function shareOrSave(blob, name, fallbackText = '') {
@@ -117,7 +148,6 @@ export async function shareOrSave(blob, name, fallbackText = '') {
     type: 'image/png'
   })
 
-  // Use the native sharing interface when file sharing is supported.
   if (
     navigator.share &&
     navigator.canShare?.({ files: [ file ] })
@@ -133,19 +163,16 @@ export async function shareOrSave(blob, name, fallbackText = '') {
       if (error?.name === 'AbortError') {
         return 'cancelled'
       }
-
-      // If sharing fails, fall back to downloading the image.
     }
   }
 
   saveBlob(blob, name)
 
-  // Only copy text when another feature explicitly supplies it.
   if (fallbackText) {
     try {
       await navigator.clipboard?.writeText(fallbackText)
     } catch (error) {
-      console.warn('Could not copy fallback text:', error)
+      console.warn('Clipboard unavailable:', error)
     }
   }
 
