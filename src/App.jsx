@@ -3,7 +3,7 @@ import { Routes, Route, NavLink, Link, useLocation } from 'react-router-dom'
 import { activeSeason } from './lib/season.js'
 import { track } from './lib/analytics.js'
 import Particles from './components/Particles.jsx'
-import Home from './pages/Home.jsx'; import Create from './pages/Create.jsx'; import Greeting from './pages/Greeting.jsx'
+import Home from './pages/Home.jsx'; import Create from './pages/Create.jsx'; import Greeting from './pages/Greeting.jsx'; import Quote from './pages/Quote.jsx'
 import Saved from './pages/Saved.jsx'; import Admin from './pages/Admin.jsx';
 import Decor from './components/Decor.jsx'; import Scene from './components/Scene.jsx'; import logo from './assets/festiva-logo.png'
 import Daily from './pages/Daily.jsx'
@@ -31,7 +31,7 @@ export default function App() {
         <Route path="/" element={<Home season={season} />} />
         <Route path="/daily" element={<Daily />} />
         <Route path="/create" element={<Create season={season} />} />
-        <Route path="/greeting/:slug" element={<Greeting />} /><Route path="/card" element={<Greeting />} />
+        <Route path="/greeting/:slug" element={<Greeting />} /><Route path="/card" element={<Greeting />} /><Route path="/quote" element={<Quote />} /><Route path="/r/:code" element={<Quote />} /><Route path="/c/:code" element={<Greeting />} /><Route path="/g/:slug" element={<Greeting />} />
         <Route path="/saved" element={<Saved />} />
         <Route path="*" element={<p>Page not found. <Link className="underline" to="/">Go home</Link></p>} />
       </Routes></div>

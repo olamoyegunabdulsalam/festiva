@@ -1,16 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react'; import { FaDownload, FaShareAlt, FaRandom } from 'react-icons/fa'
+import React, { useEffect, useRef, useState } from 'react'; import { FaDownload, FaLink, FaRandom } from 'react-icons/fa'
 import Card from '../components/Card.jsx'; import { compose, templatesFor } from '../lib/greeting.js'; import { occasions } from '../lib/season.js'; import { track } from '../lib/analytics.js'
-import { useImage, saveBlob, shareOrSave } from '../lib/cardImage.js'; import { makeLink } from '../lib/share.js'
+import { useImage, saveBlob } from '../lib/cardImage.js'; import { makeLink, copyText } from '../lib/share.js'
 export default function Create({ season }) {
   const [f, setF] = useState({ recipient: '', sender: '', occasion: season.occasion, tone: 'heartfelt', extra: '', template: season.templates[0] })
   const [shown, setShown] = useState(false), [v, setV] = useState(0), [link, setLink] = useState(''), [msg, setMsg] = useState('')
   const g = shown ? { recipient: f.recipient.trim(), sender: f.sender.trim(), message: compose(f.occasion, f.tone, f.extra.trim(), v) } : null, ref = useRef() // live: updates as you change tone, occasion or message
-  const body = () => ({ ...g, occasion: f.occasion, tone: f.tone, template: f.template }), key = g ? JSON.stringify(body()) : ''
+  const body = () => ({ ...g, occasion: f.occasion, tone: f.tone, template: f.template, variant: v, extra: f.extra.trim() }), key = g ? JSON.stringify(body()) : ''
   const [get] = useImage(ref, 'card', null, [key]), set = k => e => setF({ ...f, [k]: e.target.value })
-  useEffect(() => { setLink(''); if (!g) return; let dead = false; const t = setTimeout(async () => { const l = await makeLink(body()); if (!dead) setLink(l) }, 800); return () => { dead = true; clearTimeout(t) } }, [key]) // link is prepared in the background so Share is instant
+  const linkP = useRef(null), ensure = () => (linkP.current ||= makeLink(body()))
+  useEffect(() => { setLink(''); linkP.current = null; if (!g) return; let dead = false; const t = setTimeout(async () => { const l = await ensure(); if (!dead) setLink(l) }, 800); return () => { dead = true; clearTimeout(t) } }, [key]) // link is prepared in the background so Copy link is instant
   const preview = e => { e.preventDefault(); setMsg(''); setShown(true) }
   const download = async () => { try { saveBlob(await get(), 'festiva-card.png'); track('greeting_downloaded', '/create', f.template); setMsg('Card saved') } catch { setMsg('Download failed. Please try again.') } }
-  const share = async () => { try { const l = link || await makeLink(body()), r = await shareOrSave(await get(), 'festiva-card.png', `${g.sender} made a card for ${g.recipient}: ${l}`); if (r === 'cancelled') return; track('greeting_link_shared', '/create', f.template); setMsg(r === 'shared' ? 'Shared' : 'Card saved and link copied') } catch { setMsg('Sharing failed. Please try again.') } }
+  const copy = async () => { if (!link) { setMsg('Preparing your link…'); const l = await ensure(); setLink(l); return setMsg('Link ready. Tap Copy link again.') }
+    const ok = await copyText(link); if (ok) track('greeting_link_shared', '/create', f.template); setMsg(ok ? 'Link copied. Paste it in any chat.' : 'Could not copy. Please try again.') }
   return (<div className="grid md:grid-cols-2 gap-6">
     <form onSubmit={preview} className="space-y-3">
       <h1 className="font-serif text-3xl text-[var(--accent)]">Create a Greeting</h1>
@@ -22,9 +24,9 @@ export default function Create({ season }) {
       <label className="block">Personal message (optional)<textarea maxLength={250} rows={3} value={f.extra} onChange={set('extra')} /></label>
       <button className="btn btn-p w-full">Preview Card</button></form>
     <div className="space-y-4">{g ? <><Card ref={ref} g={g} template={f.template} />
-      <div className="dock"><button className="btn btn-p" onClick={download}><FaDownload /> Download image</button><button className="dk" onClick={share}><FaShareAlt /> Share</button><button className="dk" aria-label="Shuffle wording" title="Shuffle wording" onClick={() => setV(v + 1)}><FaRandom /></button></div>
+      <div className="dock"><button className="btn btn-p" onClick={download}><FaDownload /> Download image</button><button className="dk" onClick={copy}><FaLink /> Copy link</button><button className="dk" aria-label="Shuffle wording" title="Shuffle wording" onClick={() => setV(v + 1)}><FaRandom /></button></div>
       <p role="status" className="text-sm text-center opacity-80 min-h-5">{msg}</p>
       {link && <div><p className="text-xs uppercase tracking-widest opacity-60 mb-2">How your link looks when shared</p>
-        <div className="card !p-0 overflow-hidden max-w-sm"><img src="/og.png" alt="" className="w-full" /><div className="p-3 text-sm"><p className="text-xs opacity-60">{location.host}</p><p className="font-semibold">{g.sender} sent a greeting card for {g.recipient}</p><p className="opacity-70">Tap to open your personalised greeting card.</p></div></div></div>}</>
+        <div className="card !p-0 overflow-hidden max-w-sm"><img src={`/api/og?${new URLSearchParams({ type: 'g', r: g.recipient, s: g.sender, k: f.template })}`} onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/og.png' }} alt="" className="w-full" /><div className="p-3 text-sm"><p className="text-xs opacity-60">{location.host}</p><p className="font-semibold">{g.sender} sent a greeting card for {g.recipient}</p><p className="opacity-70">Tap to open your personalised greeting card.</p></div></div><p className="text-xs opacity-60 mt-2 break-all">{link}</p></div>}</>
       : <p className="card">Your card preview appears here.</p>}</div></div>)
 }

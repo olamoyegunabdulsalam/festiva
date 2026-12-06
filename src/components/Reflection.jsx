@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react'
-import { FaBookmark, FaRegBookmark, FaShareAlt, FaDownload } from 'react-icons/fa'
+import { FaBookmark, FaRegBookmark, FaLink, FaDownload } from 'react-icons/fa'
 import { SCENE } from './Scene.jsx'; import { Icon } from './Icons.jsx'; import { seasonFor } from '../lib/season.js'
-import { useImage, saveBlob, shareOrSave } from '../lib/cardImage.js'
+import { useImage, saveBlob } from '../lib/cardImage.js'; import { copyText, quoteLink } from '../lib/share.js'
 import { reflectionFor, prettyDate } from '../data/content.js'; import { isSaved, toggleSaved } from '../lib/storage.js'; import { track } from '../lib/analytics.js'
 // [dark, mid, icon1, icon2, accent]
 const P = { christmas: ['#0b3d2e', '#9b1426', 'tree', 'star', '#ffd86b'], newyear: ['#0a0a30', '#6a1fa0', 'firework', 'glass', '#ffd86b'], valentine: ['#4a0d2c', '#d92f6f', 'heart', 'rose', '#ffd1e2'], ramadan: ['#04201f', '#14806f', 'moon', 'lantern', '#f6cd62'], halloween: ['#1a0a2e', '#c2530a', 'pumpkin', 'ghost', '#ffb347'], after: ['#0a0c24', '#4338c8', 'star', 'gift', '#ffcf5c'] }
@@ -35,29 +35,20 @@ const D = [
   { bg: p => `linear-gradient(135deg,${p.c2},${p.c1})`, el: p => <><Scn k={p.k} h={20} /><div style={{ position: 'absolute', left: u(24), right: u(24), top: u(24), bottom: u(64), borderRadius: u(22), background: 'rgba(8,8,22,.62)', border: '1px solid rgba(255,255,255,.2)', padding: u(22), color: '#fff', display: 'flex', flexDirection: 'column' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: u(10), fontFamily: F.g, fontSize: u(10), letterSpacing: '.2em', fontWeight: 700, color: p.ac }}><Icon n={p.i1} style={{ width: u(28), height: u(28) }} />{p.it.c.toUpperCase()}</div>
     <div style={{ fontFamily: F.g, fontSize: u(9), letterSpacing: '.2em', color: p.ac, opacity: .7, marginTop: u(6) }}>{p.d.toUpperCase()}</div><blockquote style={{ fontFamily: F.g, fontWeight: 700, fontSize: u(24 * p.m), lineHeight: 1.22, margin: `auto 0`, padding: `${u(10)} 0` }}>{hl(p.it.q, p.it.c, { color: p.ac })}</blockquote><p style={{ fontFamily: F.g, fontWeight: 500, fontSize: u(11), lineHeight: 1.4, opacity: .8, margin: 0 }}>{p.it.r}</p></div></> }]
-export default function Reflection({ date }) {
-  const ref = useRef(), [, bump] = useState(0), [msg, setMsg] = useState(''), [sty, setSty] = useState(null), it = reflectionFor(date), k = seasonFor(date.slice(5)).key, [c1, c2, i1, i2, ac] = P[k] || P.after, id = `reflection-${date}`
+export default function Reflection({ date, style0 = null, bare = false }) {
+  const ref = useRef(), [, bump] = useState(0), [msg, setMsg] = useState(''), [sty, setSty] = useState(style0), it = reflectionFor(date), k = seasonFor(date.slice(5)).key, [c1, c2, i1, i2, ac] = P[k] || P.after, id = `reflection-${date}`
   const idx = sty ?? Math.floor(Date.parse(date) / 864e5) % D.length, p = { it, k, c1, c2, i1, i2, ac, d: prettyDate(date), m: it.q.length > 85 ? .87 : 1 }
   const text = `"${it.q}"\n\n${it.r}\n— Festiva Original, ${prettyDate(date)}\n${location.origin}`
   const done = (ev, m) => { setMsg(m); track(ev, '/daily', id) }
   const save = () => { if (toggleSaved({ id, kind: 'reflection', title: `Reflection · ${prettyDate(date)}`, text: `"${it.q}" — Festiva Original` })) track('reflection_saved', '/daily', id); bump(n => n + 1) }
   const [get] = useImage(ref, 'q' + idx, c1, [date, idx])
   const file = `festiva-${date}.png`, dl = async () => { try { saveBlob(await get(), file); done('reflection_downloaded', 'Image saved') } catch { setMsg('Download failed. Please try again.') } }
-  const share = async () => {
-    try {
-      const image = await get()
-      const result = await shareOrSave(image, file)
-      if (result === 'shared') done('reflection_shared', 'Greeting image shared')
-      else if (result === 'downloaded') done('reflection_shared', 'Image downloaded — attach the PNG in your messaging app to share it')
-    } catch {
-      setMsg('Could not prepare the image. Please try again.')
-    }
-  }
+  const copyLink = async () => { const ok = await copyText(quoteLink(date, idx)); done('reflection_shared', ok ? 'Link copied. Anyone who opens it sees this reflection.' : 'Could not copy. Please try again.') }
   const on = isSaved(id)
-  return (<article className="w-full max-w-full min-w-0">
+  return (<article>
     <div className="qwrap"><div ref={ref} style={{ containerType: 'inline-size', position: 'relative', overflow: 'hidden', aspectRatio: '1/1', borderRadius: 22, background: D[idx].bg(p), boxShadow: '0 22px 50px #0006' }}>{D[idx].el(p)}<div style={{ position: 'absolute', left: 0, right: 0, bottom: u(9), textAlign: 'center', pointerEvents: 'none' }}><span style={{ fontFamily: F.g, fontSize: u(9), letterSpacing: '.04em', color: '#fff', background: 'rgba(0,0,0,.4)', padding: `${u(3)} ${u(10)}`, borderRadius: 99 }}>Made with Festiva · {location.host}</span></div></div></div>
-    <div className="chips" role="group" aria-label="Card style">{NAMES.map((n, i) => <button key={n} className="chip" aria-pressed={i === idx} onClick={() => setSty(i)}>{n}</button>)}</div>
+    {!bare && <><div className="chips" role="group" aria-label="Card style">{NAMES.map((n, i) => <button key={n} className="chip" aria-pressed={i === idx} onClick={() => setSty(i)}>{n}</button>)}</div>
     <div className="dock"><button className="btn btn-p" onClick={dl}><FaDownload /> Download image</button>
-      <button className="dk" onClick={save} aria-pressed={on}>{on ? <FaBookmark /> : <FaRegBookmark />} {on ? 'Saved' : 'Save'}</button><button className="dk" onClick={share}><FaShareAlt /> Share</button></div>
-    <p role="status" className="text-sm mt-2 min-h-5 text-center opacity-80">{msg}</p></article>)
+      <button className="dk" onClick={save} aria-pressed={on}>{on ? <FaBookmark /> : <FaRegBookmark />} {on ? 'Saved' : 'Save'}</button><button className="dk" onClick={copyLink}><FaLink /> Copy link</button></div>
+    <p role="status" className="text-sm mt-2 min-h-5 text-center opacity-80">{msg}</p></>}</article>)
 }
