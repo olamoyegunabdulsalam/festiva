@@ -3,10 +3,11 @@
 import { useEffect, useRef } from 'react'
 import { toBlob, getFontEmbedCSS } from 'html-to-image'
 const fonts = {}
+const NEED = ['400 20px "Instrument Serif"', 'italic 400 20px "Instrument Serif"', '600 20px "Playfair Display"', 'italic 600 20px "Playfair Display"', '400 20px Anton', '500 20px "Space Grotesk"', '700 20px "Space Grotesk"', '600 20px "Dancing Script"', '500 20px Fraunces', '800 20px Fraunces', 'italic 500 20px Fraunces']
 export async function renderBlob(node, key, bg) {
-  await document.fonts?.ready
-  fonts[key] ??= getFontEmbedCSS(node).catch(() => '') // fonts are embedded once per card style, not on every click
-  return toBlob(node, { pixelRatio: Math.min(3, 1080 / (node.offsetWidth || 400)), fontEmbedCSS: await fonts[key], style: { borderRadius: '0', boxShadow: 'none' } }) // never force a backgroundColor: it painted over solid-colour designs and hid their dark text
+  await Promise.all(NEED.map(f => document.fonts.load(f).catch(() => {}))); await document.fonts.ready // every font must be loaded BEFORE the picture is taken
+  if (!fonts[key]) { const css = await getFontEmbedCSS(node).catch(() => ''); if (css) fonts[key] = css } // only remember a successful result
+  return toBlob(node, { pixelRatio: Math.min(3, 1080 / (node.offsetWidth || 400)), fontEmbedCSS: fonts[key], style: { borderRadius: '0', boxShadow: 'none' } })
 }
 export function useImage(ref, key, bg, deps) {
   const blob = useRef(null)
