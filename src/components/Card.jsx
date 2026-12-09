@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react'; import { nyYear } from '../lib/season.js'; import { asset } from '../lib/assets.js'
+import React, { forwardRef } from 'react'; import { nyYear } from '../lib/season.js'; import { asset } from '../lib/assets.js'; import Signature from './Signature.jsx'
 const santaUrl = asset('santa') || asset('santa-default')
 const T = {
   'elegant-christmas': { a: '#6e0d1c', b: '#c1121f', ink: '#4a0f19', paper: '#fff8ec', gold: '#f6cd62', art: 'santa', head: 'Merry Christmas' },
@@ -26,7 +26,7 @@ function Art({ k, t }) { return (<svg viewBox="0 0 400 500" preserveAspectRatio=
   {k === 'heart' && <><Heart x={200} y={430} s={3.2} c="#ff2e75" /><Heart x={92} y={450} s={1.6} c={t.gold} /><Heart x={312} y={440} s={2} c="#ff9fc3" /><Heart x={52} y={400} s={.9} c="#fff" /><Heart x={352} y={394} s={1.1} c={t.gold} /></>}
 </svg>) }
 const Card = forwardRef(({ g, template }, ref) => { const t = T[template] || T['elegant-christmas']
-  return (<div ref={ref} style={{ aspectRatio: '4/5', width: '100%', maxWidth: 400, background: `radial-gradient(circle at 20% 0%,${t.b},${t.a} 70%)`, borderRadius: 22, position: 'relative', overflow: 'hidden', boxShadow: '0 25px 60px #0007' }}>
+  return (<div ref={ref} style={{ aspectRatio: '4/5', width: '100%', maxWidth: 400, background: `radial-gradient(circle at 20% 0%,${t.b},${t.a} 70%)`, borderRadius: 22, position: 'relative', overflow: 'hidden', containerType: 'inline-size', boxShadow: '0 25px 60px #0007' }}>
     <Art k={t.art} t={t} />
     <div style={{ position: 'absolute', inset: 9, border: `2px solid ${t.gold}`, borderRadius: 15, boxShadow: `inset 0 0 0 4px ${t.a}, inset 0 0 0 5px ${t.gold}88` }} />
     <div style={{ position: 'absolute', inset: 0, padding: '7% 8% 0', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
@@ -36,5 +36,5 @@ const Card = forwardRef(({ g, template }, ref) => { const t = T[template] || T['
         <p style={{ fontFamily: 'Fraunces,serif', fontWeight: 800, fontSize: 21, margin: '6px 0' }}>Dear {g.recipient},</p>
         <p style={{ whiteSpace: 'pre-line', fontSize: 13.5, lineHeight: 1.5, margin: 0 }}>{g.message}</p>
         <p style={{ fontFamily: 'Fraunces,serif', fontStyle: 'italic', fontSize: 17, marginTop: 10 }}>With love, {g.sender}</p></div></div>
-    <p style={{ position: 'absolute', bottom: 14, width: '100%', textAlign: 'center', fontSize: 9, color: t.art === 'santa' ? '#6b7a99' : '#fff9', margin: 0 }}>Made with Festiva · {location.host}</p></div>) })
+    <Signature tone={t.art === 'santa' ? 'light' : 'dark'} bottom={17} /></div>) })
 export default Card

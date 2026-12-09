@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react'
 import { FaBookmark, FaRegBookmark, FaLink, FaDownload } from 'react-icons/fa'
-import { SCENE } from './Scene.jsx'; import { Icon } from './Icons.jsx'; import { seasonFor } from '../lib/season.js'
+import Signature from './Signature.jsx'; import { SCENE } from './Scene.jsx'; import { Icon } from './Icons.jsx'; import { seasonFor } from '../lib/season.js'
 import { useImage, saveBlob } from '../lib/cardImage.js'; import { copyText, quoteLink } from '../lib/share.js'
 import { reflectionFor, prettyDate } from '../data/content.js'; import { isSaved, toggleSaved } from '../lib/storage.js'; import { track } from '../lib/analytics.js'
 // [dark, mid, icon1, icon2, accent]
@@ -46,7 +46,7 @@ export default function Reflection({ date, style0 = null, bare = false }) {
   const copyLink = async () => { const ok = await copyText(quoteLink(date, idx)); done('reflection_shared', ok ? 'Link copied. Anyone who opens it sees this reflection.' : 'Could not copy. Please try again.') }
   const on = isSaved(id)
   return (<article>
-    <div className="qwrap"><div ref={ref} style={{ containerType: 'inline-size', position: 'relative', overflow: 'hidden', aspectRatio: '1/1', borderRadius: 22, background: D[idx].bg(p), boxShadow: '0 22px 50px #0006' }}>{D[idx].el(p)}<div style={{ position: 'absolute', left: 0, right: 0, bottom: u(9), textAlign: 'center', pointerEvents: 'none' }}><span style={{ fontFamily: F.g, fontSize: u(9), letterSpacing: '.04em', color: '#fff', background: 'rgba(0,0,0,.4)', padding: `${u(3)} ${u(10)}`, borderRadius: 99 }}>Made with Festiva · {location.host}</span></div></div></div>
+    <div className="qwrap"><div ref={ref} style={{ containerType: 'inline-size', position: 'relative', overflow: 'hidden', aspectRatio: '1/1', borderRadius: 22, background: D[idx].bg(p), boxShadow: '0 22px 50px #0006' }}>{D[idx].el(p)}<Signature tone="dark" bottom={11} /></div></div>
     {!bare && <><div className="chips" role="group" aria-label="Card style">{NAMES.map((n, i) => <button key={n} className="chip" aria-pressed={i === idx} onClick={() => setSty(i)}>{n}</button>)}</div>
     <div className="dock"><button className="btn btn-p" onClick={dl}><FaDownload /> Download image</button>
       <button className="dk" onClick={save} aria-pressed={on}>{on ? <FaBookmark /> : <FaRegBookmark />} {on ? 'Saved' : 'Save'}</button><button className="dk" onClick={copyLink}><FaLink /> Copy link</button></div>
