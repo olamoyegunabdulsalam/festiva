@@ -1,35 +1,48 @@
-import React from 'react'
-// Festiva signature: a small designer's-mark footer that lives INSIDE the card, so it is baked into every
-// downloaded / shared PNG. Everything is sized in cqw (container width), so it scales with any card size.
-// The parent card must set `containerType: 'inline-size'`.
-// tone 'light' = card bottom is light (deep purple ink); 'dark' = card bottom is dark/colourful (soft lavender ink).
+import React from "react";
+import { siteHost } from "../lib/brand.js";
+// Baked into the card itself, so it appears in every downloaded/shared PNG. Needs the parent to set containerType: 'inline-size'.
 const INK = {
   light: { word: "#1F2A5A", url: "#4A5578", line: "#1F2A5A" },
   dark: { word: "#FFD43B", url: "#FFFFFF", line: "#FFD43B" },
 };
-const u = v => `${v / 4}cqw` // design on a 400px canvas
-export default function Signature({ tone = 'dark', bottom = 15 }) {
-  const c = INK[tone] || INK.dark, halo = tone === 'dark' ? '0 1px 6px rgba(10,5,30,.55)' : '0 1px 4px rgba(255,255,255,.6)'
-  const rule = dir => <span aria-hidden="true" style={{ display: 'block', width: u(26), height: 1, opacity: .55, background: `linear-gradient(${dir},transparent,${c.line})` }} />
+const u = (v) => `${v / 4}cqw`;
+export default function Signature({ tone = "dark", bottom = 11, inset = 0 }) {
+  const c = INK[tone] || INK.dark,
+    dark = tone === "dark";
+  const halo = dark
+    ? "0 1px 6px rgba(10,5,30,.8)"
+    : "0 1px 4px rgba(255,255,255,.6)";
+  const rule = (dir) => (
+    <span
+      aria-hidden="true"
+      style={{
+        display: "block",
+        width: u(26),
+        height: 1,
+        opacity: 0.55,
+        background: `linear-gradient(${dir},transparent,${c.line})`,
+      }}
+    />
+  );
   return (
     <div
       aria-label="Made with Festiva"
       style={{
         position: "absolute",
-        left: 0,
-        right: 0,
-        bottom: 0,
-        paddingTop: u(12),
+        left: u(inset),
+        right: u(inset),
+        bottom: u(inset),
+        paddingTop: u(18),
         paddingBottom: u(bottom),
-        background:
-          tone === "dark"
-            ? "linear-gradient(to top, rgba(8,4,24,.7) 0%, rgba(8,4,24,.5) 55%, rgba(8,4,24,0) 100%)"
-            : "none",
+        borderRadius: inset ? `0 0 ${u(13)} ${u(13)}` : 0,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         gap: u(1.5),
         pointerEvents: "none",
+        background: dark
+          ? "linear-gradient(to top, rgba(8,4,24,.7) 0%, rgba(8,4,24,.5) 55%, rgba(8,4,24,0) 100%)"
+          : "none",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: u(7) }}>
@@ -58,11 +71,11 @@ export default function Signature({ tone = 'dark', bottom = 15 }) {
           lineHeight: 1,
           letterSpacing: ".14em",
           color: c.url,
-          opacity: tone === "dark" ? 0.8 : 0.72,
+          opacity: dark ? 1 : 0.85,
           textShadow: halo,
         }}
       >
-        festiva-a.vercel.app
+        {siteHost()}
       </span>
     </div>
   );
