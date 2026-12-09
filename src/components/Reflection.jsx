@@ -46,7 +46,7 @@ export default function Reflection({ date, style0 = null, bare = false }) {
   const copyLink = async () => { const ok = await copyText(quoteLink(date, idx)); done('reflection_shared', ok ? 'Link copied. Anyone who opens it sees this reflection.' : 'Could not copy. Please try again.') }
   const on = isSaved(id)
   return (<article>
-    <div className="qwrap"><div ref={ref} style={{ containerType: 'inline-size', position: 'relative', overflow: 'hidden', aspectRatio: '1/1', borderRadius: 22, background: D[idx].bg(p), boxShadow: '0 22px 50px #0006' }}>{D[idx].el(p)}<Signature tone="dark" bottom={11} /></div></div>
+    <div className="qwrap"><div ref={ref} style={{ containerType: 'inline-size', position: 'relative', overflow: 'hidden', aspectRatio: '1/1', borderRadius: 22, background: D[idx].bg(p), boxShadow: '0 22px 50px #0006' }}>{D[idx].el(p)}<Signature tone="dark" inset={11} bottom={7} /></div></div>
     {!bare && <><div className="chips" role="group" aria-label="Card style">{NAMES.map((n, i) => <button key={n} className="chip" aria-pressed={i === idx} onClick={() => setSty(i)}>{n}</button>)}</div>
     <div className="dock"><button className="btn btn-p" onClick={dl}><FaDownload /> Download image</button>
       <button className="dk" onClick={save} aria-pressed={on}>{on ? <FaBookmark /> : <FaRegBookmark />} {on ? 'Saved' : 'Save'}</button><button className="dk" onClick={copyLink}><FaLink /> Copy link</button></div>

@@ -368,11 +368,7 @@ const Card = forwardRef(({ g, template }, ref) => {
           </p>
         </div>
       </div>
-      <Signature
-        tone={t.art === "santa" ? "light" : "dark"}
-        inset={11}
-        bottom={7}
-      />
+<Signature tone="dark" inset={11} bottom={7} />
     </div>
   );
 });
