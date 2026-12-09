@@ -2,7 +2,6 @@ import React, { forwardRef } from "react";
 import { nyYear } from "../lib/season.js";
 import { asset } from "../lib/assets.js";
 import Signature from "./Signature.jsx";
-import Signature from "./Signature.jsx";
 const santaUrl = asset("santa") || asset("santa-default");
 const T = {
   "elegant-christmas": {
