@@ -4,3 +4,7 @@ CREATE INDEX IF NOT EXISTS idx_ae_time ON analytics_events(created_at);
 CREATE INDEX IF NOT EXISTS idx_ae_name_time ON analytics_events(event_name,created_at);
 CREATE INDEX IF NOT EXISTS idx_ae_visitor ON analytics_events(visitor_id,created_at);
 CREATE INDEX IF NOT EXISTS idx_greet_exp ON greetings(expires_at);
+CREATE TABLE IF NOT EXISTS feedback(id SERIAL PRIMARY KEY,rating SMALLINT NOT NULL CHECK(rating BETWEEN 1 AND 5),feature TEXT NOT NULL,liked TEXT,improve TEXT,email TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS idx_fb_time ON feedback(created_at);
+CREATE TABLE IF NOT EXISTS rate_limits(k TEXT NOT NULL,bucket BIGINT NOT NULL,n INT NOT NULL DEFAULT 1,expires_at TIMESTAMPTZ NOT NULL,PRIMARY KEY(k,bucket));
+CREATE INDEX IF NOT EXISTS idx_rl_exp ON rate_limits(expires_at);

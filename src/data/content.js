@@ -1,6 +1,6 @@
-// Daily words are GENERATED: each season has a pool of [theme, meaning, action]; the date picks the theme and one of 3 sentence frames,
-// so wording stays fresh for weeks yet always matches the season. Add a season pool to SETS to give it its own voice.
-import { seasonFor } from '../lib/season.js'
+// Daily reflections: dates before CUTOVER (2026-12-18) use the original generator below, unchanged, so every old shared link shows what it always did.
+// From CUTOVER on, src/lib/engine.js picks from the hand-written libraries in src/data/library.js (see that file to add or pin content).
+import { seasonFor } from '../lib/season.js'; import { pick } from '../lib/engine.js'
 const S = (...a) => a
 const SETS = {
   christmas: [S('Kindness', 'the one gift that never needs wrapping', 'Notice who could use a gentle word today and be the one to offer it.'), S('Gratitude', 'the feast that turns an ordinary table into a celebration', 'Name three things you are thankful for, then tell one person.'),
@@ -29,9 +29,10 @@ const SETS = {
     S('Joy', 'small, frequent and best when shared', 'Do something today just because it makes you smile.')] }
 const FRAMES = [(t, m) => `${t} is ${m}.`, (t, m) => `Give ${t.toLowerCase()} freely: it is ${m}.`, (t, m) => `Remember this season that ${t.toLowerCase()} is ${m}.`]
 const mod = (i, n) => ((i % n) + n) % n, di = iso => Math.floor(Date.parse(iso) / 864e5)
-export const reflectionFor = iso => { const i = di(iso), md = iso.slice(5); let k = seasonFor(md).key
+const legacyReflectionFor = iso => { const i = di(iso), md = iso.slice(5); let k = seasonFor(md).key
   if (k === 'newyear' && md >= '12-26' && md <= '12-31' && i % 2) k = 'christmas' // late Dec: wishes for both
   const L = SETS[k] || SETS.after, [t, m, a] = L[mod(i, L.length)]; return { q: FRAMES[mod(Math.floor(i / L.length), 3)](t, m), r: a, c: t } }
+export const reflectionFor = iso => pick(iso, legacyReflectionFor)
 const CH = [['Send a thoughtful message', "Message someone you haven't spoken to in a while and tell them you're thinking of them.", 'Connection'], ['Appreciate a helper', 'Thank someone who has helped you, and be specific about how.', 'Gratitude'],
   ['Call a loved one', 'Give someone five minutes of undivided attention on a call.', 'Family'], ['Give without expecting', 'Help someone today in a way they cannot repay.', 'Generosity'],
   ['Three gratitudes', 'Write down three things you are grateful for.', 'Gratitude'], ['Compliment sincerely', 'Give a genuine compliment to someone who rarely hears one.', 'Kindness']].map(([t, d, c]) => ({ t, d, c }))

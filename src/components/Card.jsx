@@ -85,6 +85,42 @@ const T = {
     art: "heart",
     head: "Be Mine",
   },
+  "eid-mubarak": {
+    a: "#033d33",
+    b: "#0f8a6b",
+    ink: "#04302a",
+    paper: "#fff9e8",
+    gold: "#f6cd62",
+    art: "eid",
+    head: "Eid Mubarak",
+  },
+  "eid-gold": {
+    a: "#4d1018",
+    b: "#8a2230",
+    ink: "#3f0d15",
+    paper: "#fff8ea",
+    gold: "#e3bd6a",
+    art: "eid",
+    head: "Eid Mubarak",
+  },
+  "easter-spring": {
+    a: "#7f6cc9",
+    b: "#cfc2f4",
+    ink: "#3b2f66",
+    paper: "#fffdf2",
+    gold: "#f2d96b",
+    art: "easter",
+    head: "Happy Easter",
+  },
+  "easter-pastel": {
+    a: "#2b8a76",
+    b: "#8fd9bf",
+    ink: "#1f4d43",
+    paper: "#fffaf0",
+    gold: "#f6d365",
+    art: "easter",
+    head: "Happy Easter",
+  },
 };
 const dots = Array.from({ length: 34 }, (_, i) => [
   (i * 71) % 400,
@@ -224,6 +260,71 @@ function Art({ k, t }) {
             d="M60 392l3 8 9 1-7 6 2 9-7-5-7 5 2-9-7-6 9-1z"
             fill="#fff3c4"
           />
+        </>
+      )}
+      {k === "eid" && (
+        <>
+          <path
+            d="M0 500V458a46 46 0 0 1 92 0v42zM128 500v-52a34 34 0 0 1 68 0v52zM232 500v-30a44 44 0 0 1 88 0v30zM330 500v-44a35 35 0 0 1 70 0v44z"
+            fill="#021a14"
+            opacity=".55"
+          />
+          <rect x="108" y="410" width="8" height="90" fill="#021a14" opacity=".55" />
+          <rect x="314" y="424" width="8" height="76" fill="#021a14" opacity=".55" />
+          <path
+            d="M338 372a30 30 0 1 0 16 46 24 24 0 0 1-16-46z"
+            fill={t.gold}
+          />
+          <path
+            d="M362 366l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"
+            fill="#fff3c4"
+          />
+          <Burst x={58} y={398} c={t.gold} />
+          <Burst x={190} y={420} c="#ffffff" />
+          <Burst x={282} y={392} c="#9be3c9" />
+        </>
+      )}
+      {k === "easter" && (
+        <>
+          <path
+            d="M0 452Q110 410 220 440T400 428V500H0Z"
+            fill="#cfeee0"
+            opacity=".95"
+          />
+          <path d="M0 482Q150 450 400 476V500H0Z" fill="#b8e3cf" />
+          {[
+            [68, 448, "#f7c6d9"],
+            [160, 466, "#cdb8f0"],
+            [250, 450, "#fbe38a"],
+            [340, 464, "#a8e0cb"],
+          ].map(([x, y, c]) => (
+            <g key={x} transform={`translate(${x} ${y})`}>
+              <ellipse rx="19" ry="25" fill={c} />
+              <path
+                d="M-18 -2Q0 8 18 -2M-16 11Q0 21 16 11"
+                stroke="#fff"
+                strokeWidth="4"
+                fill="none"
+                opacity=".85"
+              />
+              <circle cx="0" cy="-12" r="3" fill="#fff" opacity=".85" />
+            </g>
+          ))}
+          {[
+            [28, 478],
+            [118, 480],
+            [206, 484],
+            [296, 480],
+            [376, 476],
+          ].map(([x, y], i) => (
+            <g key={x} transform={`translate(${x} ${y})`}>
+              <path d="M0 0V-26" stroke="#3f9b78" strokeWidth="3" />
+              <path
+                d="M-9 -44Q-9 -28 0 -26Q9 -28 9 -44L4 -39L0 -48L-4 -39Z"
+                fill={["#f4a3c4", "#fff", "#f2d96b", "#f4a3c4", "#fff"][i]}
+              />
+            </g>
+          ))}
         </>
       )}
       {k === "stars" && (

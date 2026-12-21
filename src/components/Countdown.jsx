@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'; import Mascot from './Mascot.jsx'; import { Icon } from './Icons.jsx'
 import { nyYear } from '../lib/season.js'
-const LBL = () => ({ christmas: ['Christmas is coming in', 'tree'], newyear: [`${nyYear()} arrives in`, 'firework'], valentine: ['Valentine’s Day in', 'heart'], ramadan: ['Eid is coming in', 'moon'], halloween: ['Halloween in', 'pumpkin'] })
+const LBL = () => ({ christmas: ['Christmas is coming in', 'tree'], newyear: [`${nyYear()} arrives in`, 'firework'], valentine: ['Valentine’s Day in', 'heart'], ramadan: ['Eid is coming in', 'moon'], eid: ['Eid Mubarak, today', 'moon'], easter: ['Easter is coming in', 'egg'], halloween: ['Halloween in', 'pumpkin'] })
 export default function Countdown({ season }) {
   const [now, setNow] = useState(Date.now())
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t) }, [])
@@ -14,6 +14,6 @@ export default function Countdown({ season }) {
         <div className="relative mx-auto w-full max-w-[110px] aspect-square grid place-items-center">
           <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90"><circle cx="50" cy="50" r={R} fill="none" stroke="currentColor" strokeOpacity=".12" strokeWidth="5" />
             <circle cx="50" cy="50" r={R} fill="none" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - v / max)} style={{ transition: 'stroke-dashoffset .9s ease', filter: 'drop-shadow(0 0 5px var(--accent))' }} /></svg>
-          <span key={v} className="digit font-serif text-2xl sm:text-4xl font-extrabold tabular-nums text-[var(--gold)]">{String(v).padStart(2, '0')}</span></div>
+          <span key={v} className="digit font-serif text-2xl sm:text-4xl font-extrabold tabular-nums text-[var(--gold-text)]">{String(v).padStart(2, '0')}</span></div>
         <div className="text-[11px] sm:text-sm mt-1 opacity-80">{l}</div></div> })}</div></div></section>)
 }

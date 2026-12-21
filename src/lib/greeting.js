@@ -1,4 +1,6 @@
 import { nyYear } from './season.js'
+import { MESSAGES } from '../data/cardMessages.js'
+// ---- VERSION 1 (original generic wording): kept ONLY so greeting links created before the curated library still show the exact text they always did.
 const OPEN = () => ({ christmas: 'Merry Christmas', newyear: `Happy New Year ${nyYear()}`, both: 'Merry Christmas and a Happy New Year', valentine: 'Happy Valentine’s Day', halloween: 'Happy Halloween', ramadan: 'Ramadan Kareem', everyday: 'Thinking of you' })
 const BODY = {
   heartfelt: ['Thank you for the warmth you bring into my life. May this season fill your home with peace, love and all the little joys that matter most.', 'You make the world feel kinder just by being in it. Wishing you a season wrapped in love, laughter and quiet happiness.', 'My heart is full of gratitude for you. May every day ahead bring you comfort, joy and the people you treasure.'],
@@ -8,6 +10,25 @@ const BODY = {
   professional: ['Wishing you and your family a restful time and continued success. Thank you for your support.', 'It has been a pleasure working with you. I wish you and your team peace, rest and a great season ahead.', 'Thank you for your trust and partnership. May the days ahead bring you good health and success.'] }
 export const TEMPLATES = { 'elegant-christmas': ['Elegant Christmas', ['christmas']], 'christmas-celebration': ['Christmas Celebration', ['christmas', 'both']], 'minimal-christmas': ['Minimal Christmas', ['christmas']],
   'elegant-newyear': ['Elegant New Year', ['newyear']], 'celebration-newyear': ['New Year Celebration', ['newyear', 'both']], 'valentine-love': ['Valentine Love', ['valentine']],
-  'halloween-night': ['Halloween Night', ['halloween']], 'ramadan-kareem': ['Ramadan Kareem', ['ramadan']], 'everyday-stars': ['Starry Night', ['everyday']] }
+  'halloween-night': ['Halloween Night', ['halloween']], 'ramadan-kareem': ['Ramadan Kareem', ['ramadan']], 'everyday-stars': ['Starry Night', ['everyday']],
+  'eid-mubarak': ['Eid Mubarak', ['eid']], 'eid-gold': ['Eid Celebration', ['eid']], 'easter-spring': ['Easter Spring', ['easter']], 'easter-pastel': ['Easter Pastel', ['easter']] }
 export const templatesFor = o => Object.entries(TEMPLATES).filter(([, v]) => v[1].includes(o))
-export const compose = (occasion, tone, extra, v = 0) => `${OPEN()[occasion]}!\n${BODY[tone][v % BODY[tone].length]}${extra ? '\n' + extra : ''}`
+const composeV1 = (occasion, tone, extra, v = 0) => `${OPEN()[occasion]}!\n${BODY[tone][v % BODY[tone].length]}${extra ? '\n' + extra : ''}`
+
+// ---- VERSION 2: the curated library (src/data/cardMessages.js). "both" (Christmas & New Year) draws on both collections.
+export const messagesFor = (occasion, tone) => occasion === 'both' ? [...MESSAGES.christmas[tone], ...MESSAGES.newyear[tone]] : (MESSAGES[occasion] || MESSAGES.everyday)[tone] || MESSAGES.everyday.heartfelt
+export const compose = (occasion, tone, extra, v = 0, ver = 2) => {
+  if (ver === 1) return composeV1(occasion, tone, extra, v)
+  const m = messagesFor(occasion, tone); return `${m[v % m.length]}${extra ? '\n' + extra : ''}`
+}
+// Shuffle: walks through a shuffled round of the occasion+tone collection before any message comes back, and never shows the one already on screen.
+// Kept in memory for the browser session, so there is no limit on how many times someone can shuffle.
+const decks = {}
+export function nextVariant(occasion, tone, current = -1) {
+  const n = messagesFor(occasion, tone).length, k = `${occasion}|${tone}`
+  const refill = () => { const o = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]] } return (decks[k] = { o, n }) }
+  let d = decks[k]; if (!d || d.n !== n || !d.o.length) d = refill()
+  let v = d.o.shift()
+  if (v === current && n > 1) { if (!d.o.length) d = refill(); const w = d.o.shift(); d.o.push(v); v = w; if (v === current) v = (v + 1) % n } // skip the message already showing
+  return v
+}

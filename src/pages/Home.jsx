@@ -1,3 +1,4 @@
+import { FestivalLinks } from './Festival.jsx'
 import React from "react";
 import { Link } from "react-router-dom";
 import Countdown from "../components/Countdown.jsx";
@@ -64,7 +65,7 @@ export default function Home({ season }) {
         className="overflow-hidden -mx-4 py-3 border-y border-[color-mix(in_srgb,var(--fg)_15%,transparent)]"
         aria-hidden="true"
       >
-        <div className="marq font-serif italic text-3xl text-[var(--gold)]">
+        <div className="marq font-serif italic text-3xl text-[var(--gold-text)]">
           {[...WISH, ...WISH].map((w, i) => (
             <span key={i}>{w} ✦</span>
           ))}
@@ -83,6 +84,8 @@ export default function Home({ season }) {
           <Challenge date={today} />
         </div>
       </section>
+
+      <section className="card"><FestivalLinks label="Greeting cards and wishes for every celebration" /></section>
 
       <section className="card text-center py-10">
         <div className="text-5xl floaty mb-2">

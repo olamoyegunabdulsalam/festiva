@@ -1,2 +1,162 @@
-{"rewrites":[{"source":"/greeting/:slug","destination":"/api/preview?slug=:slug"},{"source":"/g/:slug","destination":"/api/preview?slug=:slug"},{"source":"/c/:code","destination":"/api/preview?c=:code"},{"source":"/r/:code","destination":"/api/preview?r=:code"},{"source":"/card","destination":"/api/preview"},{"source":"/quote","destination":"/api/preview"},{"source":"/","destination":"/api/preview"},{"source":"/((?!api/).*)","destination":"/index.html"}],
-"functions":{"api/og.js":{"includeFiles":"{api/_fonts/*,node_modules/@resvg/resvg-wasm/*.wasm}"}}}
+{
+ "rewrites": [
+  {
+   "source": "/greeting/:slug",
+   "destination": "/api/preview?slug=:slug"
+  },
+  {
+   "source": "/g/:slug",
+   "destination": "/api/preview?slug=:slug"
+  },
+  {
+   "source": "/c/:code",
+   "destination": "/api/preview?c=:code"
+  },
+  {
+   "source": "/r/:code",
+   "destination": "/api/preview?r=:code"
+  },
+  {
+   "source": "/card",
+   "destination": "/api/preview?p=1"
+  },
+  {
+   "source": "/quote",
+   "destination": "/api/preview?p=1"
+  },
+  {
+   "source": "/",
+   "destination": "/api/preview"
+  },
+  {
+   "source": "/daily",
+   "destination": "/daily/index.html"
+  },
+  {
+   "source": "/create",
+   "destination": "/create/index.html"
+  },
+  {
+   "source": "/festivals",
+   "destination": "/festivals/index.html"
+  },
+  {
+   "source": "/about",
+   "destination": "/about/index.html"
+  },
+  {
+   "source": "/christmas",
+   "destination": "/christmas/index.html"
+  },
+  {
+   "source": "/new-year",
+   "destination": "/new-year/index.html"
+  },
+  {
+   "source": "/valentines-day",
+   "destination": "/valentines-day/index.html"
+  },
+  {
+   "source": "/ramadan",
+   "destination": "/ramadan/index.html"
+  },
+  {
+   "source": "/eid",
+   "destination": "/eid/index.html"
+  },
+  {
+   "source": "/easter",
+   "destination": "/easter/index.html"
+  },
+  {
+   "source": "/halloween",
+   "destination": "/halloween/index.html"
+  },
+  {
+   "source": "/feedback",
+   "destination": "/feedback/index.html"
+  },
+  {
+   "source": "/contact",
+   "destination": "/contact/index.html"
+  },
+  {
+   "source": "/privacy",
+   "destination": "/privacy/index.html"
+  },
+  {
+   "source": "/((?!api/).*)",
+   "destination": "/index.html"
+  }
+ ],
+ "functions": {
+  "api/og.js": {
+   "includeFiles": "{api/_fonts/*,node_modules/@resvg/resvg-wasm/*.wasm}"
+  }
+ },
+ "headers": [
+  {
+   "source": "/greeting/:path*",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    }
+   ]
+  },
+  {
+   "source": "/g/:path*",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    }
+   ]
+  },
+  {
+   "source": "/c/:path*",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    }
+   ]
+  },
+  {
+   "source": "/r/:path*",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    }
+   ]
+  },
+  {
+   "source": "/card",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    }
+   ]
+  },
+  {
+   "source": "/quote",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    }
+   ]
+  },
+  {
+   "source": "/saved",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    }
+   ]
+  }
+ ]
+}

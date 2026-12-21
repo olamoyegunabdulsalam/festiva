@@ -1,10 +1,10 @@
 import React, { useRef, useState } from 'react'
 import { FaBookmark, FaRegBookmark, FaLink, FaDownload } from 'react-icons/fa'
-import Signature from './Signature.jsx'; import { SCENE } from './Scene.jsx'; import { Icon } from './Icons.jsx'; import { seasonFor } from '../lib/season.js'
+import Signature from './Signature.jsx'; import { SCENE } from './Scene.jsx'; import { Icon } from './Icons.jsx'; import { seasonForIso } from '../lib/season.js'
 import { useImage, saveBlob } from '../lib/cardImage.js'; import { copyText, quoteLink } from '../lib/share.js'
 import { reflectionFor, prettyDate } from '../data/content.js'; import { isSaved, toggleSaved } from '../lib/storage.js'; import { track } from '../lib/analytics.js'
 // [dark, mid, icon1, icon2, accent]
-const P = { christmas: ['#0b3d2e', '#9b1426', 'tree', 'star', '#ffd86b'], newyear: ['#0a0a30', '#6a1fa0', 'firework', 'glass', '#ffd86b'], valentine: ['#4a0d2c', '#d92f6f', 'heart', 'rose', '#ffd1e2'], ramadan: ['#04201f', '#14806f', 'moon', 'lantern', '#f6cd62'], halloween: ['#1a0a2e', '#c2530a', 'pumpkin', 'ghost', '#ffb347'], after: ['#0a0c24', '#4338c8', 'star', 'gift', '#ffcf5c'] }
+const P = { christmas: ['#0b3d2e', '#9b1426', 'tree', 'star', '#ffd86b'], newyear: ['#0a0a30', '#6a1fa0', 'firework', 'glass', '#ffd86b'], valentine: ['#4a0d2c', '#d92f6f', 'heart', 'rose', '#ffd1e2'], ramadan: ['#04201f', '#14806f', 'moon', 'lantern', '#f6cd62'], halloween: ['#1a0a2e', '#c2530a', 'pumpkin', 'ghost', '#ffb347'], eid: ['#033d33', '#0f8a6b', 'moon', 'lantern', '#f6cd62'], easter: ['#7f6cc9', '#cfc2f4', 'egg', 'tulip', '#f2d96b'], after: ['#0a0c24', '#4338c8', 'star', 'gift', '#ffcf5c'] }
 const F = { s: '"Instrument Serif",Georgia,serif', p: '"Playfair Display",Georgia,serif', a: 'Anton,Impact,sans-serif', g: '"Space Grotesk",system-ui,sans-serif', c: '"Dancing Script",cursive' }
 const u = v => `${v / 4}cqw` // design on a 400px canvas, scales with the card
 const hl = (t, w, st) => { const i = t.toLowerCase().indexOf(w.toLowerCase()); return i < 0 ? t : <>{t.slice(0, i)}<span style={st}>{t.slice(i, i + w.length)}</span>{t.slice(i + w.length)}</> }
@@ -36,7 +36,7 @@ const D = [
     <div style={{ display: 'flex', alignItems: 'center', gap: u(10), fontFamily: F.g, fontSize: u(10), letterSpacing: '.2em', fontWeight: 700, color: p.ac }}><Icon n={p.i1} style={{ width: u(28), height: u(28) }} />{p.it.c.toUpperCase()}</div>
     <div style={{ fontFamily: F.g, fontSize: u(9), letterSpacing: '.2em', color: p.ac, opacity: .7, marginTop: u(6) }}>{p.d.toUpperCase()}</div><blockquote style={{ fontFamily: F.g, fontWeight: 700, fontSize: u(24 * p.m), lineHeight: 1.22, margin: `auto 0`, padding: `${u(10)} 0` }}>{hl(p.it.q, p.it.c, { color: p.ac })}</blockquote><p style={{ fontFamily: F.g, fontWeight: 500, fontSize: u(11), lineHeight: 1.4, opacity: .8, margin: 0 }}>{p.it.r}</p></div></> }]
 export default function Reflection({ date, style0 = null, bare = false }) {
-  const ref = useRef(), [, bump] = useState(0), [msg, setMsg] = useState(''), [sty, setSty] = useState(style0), it = reflectionFor(date), k = seasonFor(date.slice(5)).key, [c1, c2, i1, i2, ac] = P[k] || P.after, id = `reflection-${date}`
+  const ref = useRef(), [, bump] = useState(0), [msg, setMsg] = useState(''), [sty, setSty] = useState(style0), it = reflectionFor(date), k = seasonForIso(date).key, [c1, c2, i1, i2, ac] = P[k] || P.after, id = `reflection-${date}`
   const idx = sty ?? Math.floor(Date.parse(date) / 864e5) % D.length, p = { it, k, c1, c2, i1, i2, ac, d: prettyDate(date), m: it.q.length > 85 ? .87 : 1 }
   const text = `"${it.q}"\n\n${it.r}\n— Festiva Original, ${prettyDate(date)}\n${location.origin}`
   const done = (ev, m) => { setMsg(m); track(ev, '/daily', id) }

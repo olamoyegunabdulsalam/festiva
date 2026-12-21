@@ -1,10 +1,9 @@
 import crypto from 'crypto'
-import { sql, limited, record, VID } from './_lib.js'
-const OCC = ['christmas', 'newyear', 'both', 'valentine', 'halloween', 'ramadan', 'everyday'], TONES = ['heartfelt', 'friendly', 'romantic', 'funny', 'professional']
-const TPL = ['christmas-celebration', 'elegant-christmas', 'minimal-christmas', 'elegant-newyear', 'celebration-newyear', 'valentine-love', 'halloween-night', 'ramadan-kareem', 'everyday-stars']
+import { sql, limited, dbLimited, record, VID } from './_lib.js'
+import { OCC, TONE as TONES, TPL } from '../src/lib/codec.js' // one list for the site and the API, so a new occasion or template is accepted everywhere
 const clean = (s, n) => String(s ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n)
 export default async function handler(req, res) {
-  if (limited(req, req.method === 'POST' ? 10 : 60)) return res.status(429).json({ error: 'Too many requests' })
+  if (req.method === 'POST' ? await dbLimited(req, 'greetings', 40, 600) : limited(req, 60)) return res.status(429).json({ error: 'Too many requests' })
   const vid = req.headers['x-vid']
   try {
     if (req.method === 'POST') {
@@ -15,6 +14,7 @@ export default async function handler(req, res) {
       const slug = crypto.randomBytes(6).toString('base64url').replace(/[-_]/g, 'x').slice(0, 8)
       await sql`INSERT INTO greetings(slug,recipient_name,sender_name,occasion,tone,message,template_id,expires_at)
         VALUES(${slug},${g.recipient},${g.sender},${b.occasion},${b.tone},${g.message},${b.template},now()+interval '1 year')`
+      if (Math.random() < 0.02) sql`DELETE FROM greetings WHERE expires_at IS NOT NULL AND expires_at<now()`.catch(() => {}) // expired greetings are already unreachable: remove them
       await record(vid, 'greeting_created', '/create', b.template + '|' + b.occasion) // only after successful save
       return res.status(201).json({ slug })
     }

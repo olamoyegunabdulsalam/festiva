@@ -10,10 +10,13 @@ export const SCENE = {
   halloween: <><path d="M0 262Q300 236 600 262T1200 250V300H0Z" fill="#07030c" />{[60, 230, 880, 1100].map((x, i) => <Bare key={x} x={x} s={.9 + r(i) * .7} />)}</>,
   ramadan: <g fill="#021412"><path d="M530 300V210a70 70 0 0 1 140 0V300z" /><rect x="520" y="260" width="160" height="40" /><rect x="470" y="130" width="16" height="170" /><circle cx="478" cy="124" r="12" /><rect x="714" y="130" width="16" height="170" /><circle cx="722" cy="124" r="12" /><path d="M0 270Q200 250 400 272V300H0zM800 272Q1000 246 1200 268V300H800z" /><path d="M200 300v-40a40 40 0 0 1 80 0v40zM930 300v-50a50 50 0 0 1 100 0v50z" /></g>,
   after: <path d="M0 250Q300 200 600 245T1200 230V300H0Z" fill="var(--glow1)" opacity=".28" /> }
+SCENE.eid = SCENE.ramadan
+SCENE.easter = <><path d="M0 250Q300 200 600 245T1200 230V300H0Z" fill="#cfeee0" /><path d="M0 272Q350 240 700 268T1200 258V300H0Z" fill="#b8e3cf" />{[120, 420, 760, 1010].map((x, i) => <g key={x} transform={`translate(${x} ${258 - (i % 2) * 12})`}><ellipse rx="15" ry="20" fill={['#f7c6d9', '#cdb8f0', '#fbe38a', '#a8e0cb'][i]} /><path d="M-14 -2Q0 6 14 -2M-12 8Q0 16 12 8" stroke="#fff" strokeWidth="3" fill="none" opacity=".85" /></g>)}</>
+// The page-level scene is deliberately quiet: low opacity, short, faded at the top, so it sets a mood without competing with the content.
 export default function Scene({ k }) {
-  const orb = k === 'halloween' ? 'fullmoon' : k === 'ramadan' ? 'moon' : null
+  const orb = k === 'halloween' ? 'fullmoon' : k === 'ramadan' || k === 'eid' ? 'moon' : null
   return (<div aria-hidden="true" className="pointer-events-none">
-    {k !== 'valentine' && Array.from({ length: 36 }, (_, i) => <span key={k + i} className="fixed z-0 rounded-full bg-white tw" style={{ left: r(i + 3) * 100 + '%', top: r(i + 9) * 55 + '%', width: 1 + r(i) * 2, height: 1 + r(i) * 2, animationDelay: -r(i + 5) * 3 + 's' }} />)}
-    {orb && <Icon n={orb} size={96} className="fixed z-0 floaty glow hidden sm:block" style={{ top: '9vh', right: '7vw' }} />}
-    <svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" className="fixed bottom-0 left-0 w-full h-[34vh] z-0">{SCENE[k] || SCENE.after}</svg></div>)
+    {k !== 'valentine' && Array.from({ length: 36 }, (_, i) => <span key={k + i} className="fixed z-0 rounded-full tw" style={{ background: 'var(--gold)', left: r(i + 3) * 100 + '%', top: r(i + 9) * 55 + '%', width: 1 + r(i) * 2, height: 1 + r(i) * 2, animationDelay: -r(i + 5) * 3 + 's' }} />)}
+    {orb && <Icon n={orb} size={72} className="fixed z-0 floaty hidden sm:block opacity-70" style={{ top: '9vh', right: '7vw' }} />}
+    <svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" className="fixed bottom-0 left-0 w-full h-[24vh] z-0" style={{ opacity: .2, WebkitMaskImage: 'linear-gradient(to top,#000 55%,transparent)', maskImage: 'linear-gradient(to top,#000 55%,transparent)' }}>{SCENE[k] || SCENE.after}</svg></div>)
 }
