@@ -2,17 +2,18 @@ import React, { useEffect, useRef, useState } from 'react'; import { FaDownload,
 import Card from '../components/Card.jsx'; import { compose, templatesFor, nextVariant } from '../lib/greeting.js'; import { occasions, ALL_OCCASIONS, SEASONS, EID, EASTER } from '../lib/season.js'; import { track } from '../lib/analytics.js'
 import { useImage, saveBlob } from '../lib/cardImage.js'; import { makeLink, copyText } from '../lib/share.js'; import { SUPPORT_URL } from '../config.js'
 export default function Create({ season }) {
-  const all = [...SEASONS, EID, EASTER], asked = all.find(x => x.occasion === new URLSearchParams(location.search).get('occasion')) // wishes pages link here with ?occasion=
+  const all = [...SEASONS, EID, EASTER], asked = all.find(x => x.occasion === new URLSearchParams(location.search).get('occasion'))
   const first = asked || season, mine = first.key === season.key ? occasions(season) : [[first.occasion, first.occ]], taken = new Set(mine.map(o => o[0]))
-  const rest = ALL_OCCASIONS.filter(([v]) => !taken.has(v)) // this season first, then the other celebrations
+  const rest = ALL_OCCASIONS.filter(([v]) => !taken.has(v))
   const [f, setF] = useState({ recipient: '', sender: '', occasion: first.occasion, tone: 'heartfelt', extra: '', template: first.templates[0] })
   const [shown, setShown] = useState(false), [v, setV] = useState(0), [done, setDone] = useState(false), [link, setLink] = useState(''), [msg, setMsg] = useState('')
-  const g = shown ? { recipient: f.recipient.trim(), sender: f.sender.trim(), message: compose(f.occasion, f.tone, f.extra.trim(), v) } : null, ref = useRef() // live: updates as you change tone, occasion or message
+  const g = shown ? { recipient: f.recipient.trim(), sender: f.sender.trim(), message: compose(f.occasion, f.tone, f.extra.trim(), v) } : null, ref = useRef()
   const body = () => ({ ...g, occasion: f.occasion, tone: f.tone, template: f.template, variant: v, ver: 2, extra: f.extra.trim() }), key = g ? JSON.stringify(body()) : ''
   const [get] = useImage(ref, 'card', null, [key]), set = k => e => setF({ ...f, [k]: e.target.value })
   const linkP = useRef(null), ensure = () => (linkP.current ||= makeLink(body()))
-  useEffect(() => { setLink(''); linkP.current = null; if (!g) return; let dead = false; const t = setTimeout(async () => { const l = await ensure(); if (!dead) setLink(l) }, 800); return () => { dead = true; clearTimeout(t) } }, [key]) // link is prepared in the background so Copy link is instant
-  const preview = e => { e.preventDefault(); setMsg(''); if (!shown) setV(nextVariant(f.occasion, f.tone)); setShown(true); if (matchMedia('(max-width:767px)').matches) setTimeout(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80) }
+  useEffect(() => { track('greeting_started', '/create') }, [])
+  useEffect(() => { setLink(''); linkP.current = null; if (!g) return; let dead = false; const t = setTimeout(async () => { const l = await ensure(); if (!dead) setLink(l) }, 800); return () => { dead = true; clearTimeout(t) } }, [key])
+  const preview = e => { e.preventDefault(); setMsg(''); if (!shown) setV(nextVariant(f.occasion, f.tone)); setShown(true); track('greeting_previewed', '/create', `${f.occasion}|${f.tone}`); if (matchMedia('(max-width:767px)').matches) setTimeout(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80) }
   const pickOcc = e => { const o = e.target.value, t = templatesFor(o)[0]; if (!t) return; setF({ ...f, occasion: o, template: t[0] }); setV(nextVariant(o, f.tone)) }, pickTone = e => { setF({ ...f, tone: e.target.value }); setV(nextVariant(f.occasion, e.target.value)) }
   const download = async () => { try { saveBlob(await get(), 'festiva-card.png'); track('greeting_downloaded', '/create', f.template); setMsg('Card saved'); setDone(true) } catch { setMsg('Download failed. Please try again.') } }
   const copy = async () => { if (!link) { setMsg('Preparing your link…'); const l = await ensure(); setLink(l); return setMsg('Link ready. Tap Copy link again.') }

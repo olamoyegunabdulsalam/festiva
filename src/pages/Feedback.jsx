@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { track } from '../lib/analytics.js'
 const FEATURES = [['wishes', 'Wishes'], ['greeting-cards', 'Greeting Cards'], ['daily-reflections', 'Daily Reflections'], ['other', 'Other']]
 const lbl = 'block font-medium mb-1'
-// Feedback form: no account needed. Success is shown only when the server confirms it saved the message.
+// Feedback is saved in Neon first; the API also sends an email notification through Formspree.
 export default function Feedback() {
   const opened = useRef(Date.now()), [f, setF] = useState({ rating: 0, feature: '', liked: '', improve: '', email: '', website: '' })
   const [state, setState] = useState('idle'), [err, setErr] = useState('')
@@ -16,7 +17,7 @@ export default function Feedback() {
     try {
       const r = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, t: Date.now() - opened.current }) })
       const d = await r.json().catch(() => ({}))
-      if (r.ok && d.ok) return setState('done')
+      if (r.ok && d.ok) { track('feedback_submitted', '/feedback', f.feature); return setState('done') }
       setErr(d.error || 'We could not send your feedback. Please try again in a moment.'); setState('idle')
     } catch { setErr('We could not reach the server. Please check your connection and try again.'); setState('idle') }
   }

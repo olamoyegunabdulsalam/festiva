@@ -8,8 +8,8 @@ export function limited(req, max = 60, windowMs = 60000) {
   a.push(now); hits.set(k, a); if (hits.size > 5000) hits.clear()
   return a.length > max
 }
-// Rate limit that holds across serverless instances: a counter per (hashed IP, endpoint, time window) in the database.
-// Only a one-way hash is stored, never the IP itself, and rows expire after their window. If the database is unreachable it falls back to the in-memory limiter.
+// Rate limit that holds across serverless instances: a counter per (hashed IP, endpoint, time window).
+// Only a one-way hash is stored, never the IP itself, and rows expire after their window.
 export async function dbLimited(req, name, max, windowSec) {
   try {
     const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || 'x').trim(), bucket = Math.floor(Date.now() / 1000 / windowSec)
@@ -22,7 +22,7 @@ export async function dbLimited(req, name, max, windowSec) {
   } catch { return limited(req, Math.ceil(max / 2), windowSec * 1000) }
 }
 export const VID = /^[a-z0-9-]{16,64}$/i
-export const EVENTS = new Set(['page_view','greeting_created','greeting_downloaded','greeting_link_shared','greeting_opened','reflection_saved','reflection_copied','reflection_shared','reflection_downloaded','challenge_completed','wish_copied','wish_shared'])
+export const EVENTS = new Set(['page_view','greeting_started','greeting_previewed','greeting_created','greeting_downloaded','greeting_link_shared','greeting_opened','reflection_saved','reflection_copied','reflection_shared','reflection_downloaded','challenge_completed','wish_copied','wish_shared','feedback_submitted'])
 export async function record(visitor, name, page, ref) {
   try { if (VID.test(visitor || '') && EVENTS.has(name))
     await sql`INSERT INTO analytics_events(visitor_id,event_name,page,ref_id) VALUES(${visitor},${name},${(page||'').slice(0,80)},${ref ? String(ref).slice(0,60) : null})` } catch {}
